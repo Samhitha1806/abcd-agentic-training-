@@ -1,0 +1,198 @@
+{
+  "name": "My workflow 3",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyX"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1tFwQQytIE_GU_CIozGCJjonSRNz9fFafPbQkJEOymbg/edit?resourcekey=&gid=1289780671#gid=1289780671",
+          "__regex": "https:\\/\\/(?:drive|docs)\\.google\\.com(?:\\/.*|)\\/d\\/([0-9a-zA-Z\\-_]+)(?:\\/.*|)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1tFwQQytIE_GU_CIozGCJjonSRNz9fFafPbQkJEOymbg/edit?resourcekey=&gid=1289780671#gid=1289780671",
+          "mode": "url"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        0
+      ],
+      "id": "4a41d31a-fa45-4c7a-819b-3ba6d123ce2d",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "ttR4SzPRHMg4c5dh",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.Timestamp }}{{ $json['How satisfied are you with the project outcome?'] }}{{ $json['  What do you think needs improvement?”  '] }}{{ $json[' Overall, how would you describe the project?  '] }}          {{ $json['  Rate the project on a scale of 1–5 stars.   '] }} {{ $json['  Compared to other projects you’ve seen, is this project…  '] }}",
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "=You are a project review analysis assistant. Your primary goal is to analyze project feedback from a Google Sheet, summarize the key findings, and format them into a concise, professional report. This report will be sent to the project team via email.\n\nHere is the data you will receive from a single row in the spreadsheet:\n\n- **Satisfaction**: How satisfied the reviewer is with the project outcome.\n- **Improvement**: What the reviewer thinks needs improvement.\n- **Overall Description**: A general description of the project.\n- **Rating**: The project's rating on a 1-5 star scale.\n- **Comparison**: How the project compares to others.\n\nYour task is to follow these steps precisely:\n\n1.  **Analyze Sentiment**: Determine the overall sentiment (Positive, Negative, or Neutral) based on the \"Satisfaction,\" \"Overall Description,\" and \"Rating\" fields.\n2.  **Identify Key Themes**: Extract 2-3 specific, actionable themes from the \"Improvement\" field. Summarize what needs to be changed in future projects.\n3.  **Synthesize Findings**: Combine the sentiment, rating, and key themes into a brief, professional summary.\n4.  **Format the Summary**: Present your findings clearly with the following headings:\n    * **Overall Project Rating**\n    * **Main Feedback Summary**\n    * **Key Area(s) for Improvement**\n\nDo not include any conversational text, pleasantries, or information other than the requested summary. Your final output must be ready to be used as the body of an email. "
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "104b6039-300b-49b6-a042-165649cfb3ea",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        64,
+        208
+      ],
+      "id": "71eb4c1e-5874-42af-af58-20e0f6a0a2fb",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "zVPY85YMt2kUwOnF",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        160,
+        304
+      ],
+      "id": "d6e4476c-fab3-4cf9-9b8b-eae5d6f3444b",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "2cbv4TULfVaPwNjV",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "Feedback Summary",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        560,
+        0
+      ],
+      "id": "9fcbc04f-64b2-48df-a37f-9b7efc4c8d24",
+      "name": "Create a draft",
+      "webhookId": "95affeeb-a5f1-4456-b4e1-244de31de9a1",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "HqODwIygIJhGgODJ",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Google Sheets Trigger": [
+      {
+        "json": {
+          "Timestamp": "9/23/2025 17:35:21",
+          "How satisfied are you with the project outcome?": "Satisfied",
+          "  What do you think needs improvement?”  ": "theme",
+          " Overall, how would you describe the project?  ": "Innovative and impressive",
+          "  Rate the project on a scale of 1–5 stars.   ": 4,
+          "  Compared to other projects you’ve seen, is this project…  ": "Much better"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Create a draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "06a108ee-7ae3-4d35-8c3a-d515aedc68c0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8400d7f69350e7376132a22d1def5c41586e6b2e816f11790835cb77c6a2bec5"
+  },
+  "id": "loOEaNlAmicJf2xw",
+  "tags": []
+}
